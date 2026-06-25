@@ -1,0 +1,82 @@
+<template>
+    <section
+        ref="sectionRef"
+        class="depth-section"
+    >
+        <div class="container">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-6">
+                    <span class="section-subtitle">TRAVEL WITH PURPOSE</span>
+
+                    <h2 class="depth-title">
+                        Feel closer to every destination
+                    </h2>
+
+                    <p class="depth-text">
+                        We create journeys that feel personal, immersive and carefully designed —
+                        from peaceful landscapes to unforgettable shared moments.
+                    </p>
+
+                    <a href="/destinations" class="btn btn-warning rounded-pill px-5 py-3">
+                        Explore journeys
+                    </a>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="depth-visual">
+                        <img
+                            class="depth-bg"
+                            :style="{ transform: `scale(${bgScale})` }"
+                            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+                            alt="Travel landscape"
+                        >
+
+                        <img
+                            class="depth-people"
+                            :style="{ transform: `translateY(${peopleY}px) scale(${peopleScale})` }"
+                            :src="'/images/misc/ChatGPT Image Jun 17, 2026, 08_00_59 PM.png'"
+                            alt="Travelers"
+                        >
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const sectionRef = ref(null)
+
+const bgScale = ref(1.12)
+const peopleScale = ref(1)
+const peopleY = ref(0)
+
+const handleScroll = () => {
+    if (!sectionRef.value) return
+
+    const rect = sectionRef.value.getBoundingClientRect()
+    const windowHeight = window.innerHeight
+
+    const progress = Math.min(
+        Math.max((windowHeight - rect.top) / (windowHeight + rect.height), 0),
+        1
+    )
+
+    bgScale.value = 1.16 - progress * 0.10
+    peopleScale.value = 1.04 + progress * 0.10
+    peopleY.value = -progress * 35
+}
+
+onMounted(() => {
+    handleScroll()
+    window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll)
+})
+</script>
