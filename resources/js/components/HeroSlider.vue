@@ -7,8 +7,10 @@
 
                 <img
                     class="hero-image"
-                    :src="currentSlide.hero_image"
+                    :src="currentSlide.optimized_hero_image || currentSlide.hero_image"
                     :alt="currentSlide.title"
+                    fetchpriority="high"
+                    decoding="async"
                 >
 
                 <div class="hero-content">

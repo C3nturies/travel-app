@@ -9,6 +9,13 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    @if($heroDestinations->first()?->optimized_hero_image)
+        <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" fetchpriority="high">
+    @else
+        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}" fetchpriority="high">
+    @endif
+
+
 </head>
 
 <body>
