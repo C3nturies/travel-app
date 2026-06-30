@@ -2,14 +2,12 @@
     <section class="hero-section" v-if="hasSlides">
         <transition name="fade" mode="out-in">
             <div :key="currentSlide.id" class="hero-slide">
-
                 <div class="hero-overlay"></div>
 
                 <img
                     class="hero-image"
                     :src="currentSlide.optimized_hero_image || currentSlide.hero_image"
                     :alt="currentSlide.title"
-                    fetchpriority="high"
                     decoding="async"
                 >
 
@@ -33,7 +31,6 @@
                         Explore destination
                     </a>
                 </div>
-
             </div>
         </transition>
     </section>
@@ -46,6 +43,11 @@ const props = defineProps({
     slides: {
         type: Array,
         default: () => []
+    },
+
+    initialSlide: {
+        type: Object,
+        default: null
     }
 })
 
@@ -60,14 +62,42 @@ const currentSlide = computed(() => {
     return props.slides[currentIndex.value]
 })
 
+const setInitialIndex = () => {
+    if (!props.initialSlide) {
+        currentIndex.value = 0
+        return
+    }
+
+    const index = props.slides.findIndex(slide => {
+        return slide.id === props.initialSlide.id
+    })
+
+    currentIndex.value = index >= 0 ? index : 0
+}
+
+const startSlider = () => {
+    if (intervalId || props.slides.length <= 1) {
+        return
+    }
+
+    intervalId = setInterval(() => {
+        currentIndex.value =
+            (currentIndex.value + 1) % props.slides.length
+    }, 7000)
+}
+
 onMounted(() => {
     if (!hasSlides.value) {
         return
     }
 
-    intervalId = setInterval(() => {
-        currentIndex.value = (currentIndex.value + 1) % props.slides.length
-    }, 7000)
+    setInitialIndex()
+
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            startSlider()
+        }, 3000)
+    }, { once: true })
 })
 
 onUnmounted(() => {

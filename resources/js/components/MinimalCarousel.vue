@@ -17,6 +17,8 @@
                             :src="destination.hero_image"
                             class="card-img-top"
                             :alt="destination.title"
+                            loading="lazy"
+                            decoding="async"
                         >
 
                         <span

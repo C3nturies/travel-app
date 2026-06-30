@@ -10,9 +10,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @if($heroDestinations->first()?->optimized_hero_image)
-        <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" >
     @else
-        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}" 
     @endif
 
 
@@ -25,7 +25,38 @@
         <!-- NAVBAR -->
         <main-navbar></main-navbar>
         <!-- HERO -->
-        <hero-slider :slides='@json($heroDestinations)'></hero-slider>
+        <section id="hero-slider-root">
+            <hero-slider :slides='@json($heroDestinations)' :initial-slide='@json($firstHeroDestination)'>
+                <section class="hero-section">
+                    <div class="hero-slide">
+                        <div class="hero-overlay"></div>
+
+                        <img class="hero-image" src="{{ $firstHeroDestination->optimized_hero_image ?? $firstHeroDestination->hero_image }}" alt="{{ $firstHeroDestination->title }}" decoding="async">
+
+                        <div class="hero-content">
+                            <h1>
+                                {{ $firstHeroDestination->title }}
+                            </h1>
+
+                            <div class="hero-price-badge">
+                                From €{{ number_format($firstHeroDestination->price, 0) }}
+                            </div>
+
+                            <p>
+                                {{ $firstHeroDestination->short_description }}
+                            </p>
+
+                            <a href="/destinations/{{ $firstHeroDestination->slug }}" class="btn btn-warning btn-lg rounded-pill px-5">
+                                Explore destination
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </hero-slider>
+        </section>
+
+
+        {{--<hero-slider :slides='@json($heroDestinations)'></hero-slider>--}}
 
         
         <luxury-showcase></luxury-showcase>

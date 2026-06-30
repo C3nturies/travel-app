@@ -5,13 +5,15 @@ use App\Models\Destination;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-
+    
     $heroDestinations = Destination::query()
-        ->where('featured', true)
-        ->orderByDesc('rating')
-        ->take(5)
-        ->get();
-
+    ->where('featured', true)
+    ->orderByDesc('rating')
+    ->take(5)
+    ->get();
+    
+    $firstHeroDestination = $heroDestinations->first();
+    
     $featuredDestinations = Destination::query()
         ->where('featured', true)
         ->orderByDesc('rating')
@@ -31,6 +33,7 @@ Route::get('/', function () {
 
     return view('home', [
         'heroDestinations' => $heroDestinations,
+        'firstHeroDestination' => $firstHeroDestination,
         'featuredDestinations' => $featuredDestinations,
         'popularDestinations' => $popularDestinations,
         'experienceDestinations' => $experienceDestinations,
