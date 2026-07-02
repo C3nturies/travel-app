@@ -30,6 +30,8 @@
                             :style="{ transform: `scale(${bgScale})` }"
                             src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
                             alt="Travel landscape"
+                            loading="lazy"
+                            decoding="async"
                         >
 
                         <img
@@ -37,6 +39,8 @@
                             :style="{ transform: `translateY(${peopleY}px) scale(${peopleScale})` }"
                             :src="'/images/misc/ChatGPT Image Jun 17, 2026, 08_00_59 PM.png'"
                             alt="Travelers"
+                            loading="lazy"
+                            decoding="async"
                         >
                     </div>
                 </div>

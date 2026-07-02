@@ -16,7 +16,7 @@
                 :key="`${destination.id}-${Math.random()}`"
                 :href="`/destinations/${destination.slug}`"
             >
-                <img :src="destination.hero_image" :alt="destination.title">
+                <img :src="destination.hero_image" :alt="destination.title" loading="lazy" decoding="async">
 
                 <div class="experience-gradient"></div>
 

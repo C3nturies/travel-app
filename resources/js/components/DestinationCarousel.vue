@@ -16,7 +16,7 @@
                 :href="`/destinations/${destination.slug}`"
                 class="destination-card"
             >
-                <img :src="destination.hero_image" :alt="destination.title">
+                <img :src="destination.hero_image" :alt="destination.title" loading="lazy" decoding="async">
 
                 <div class="destination-hover-layer">
                     <span class="destination-type">{{ destination.type }}</span>
