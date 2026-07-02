@@ -31,7 +31,7 @@
 
                             <div class="details-gallery">
                                <img v-for="image in destination.images" :key="image.id" :src="image.image_url"
-                                    alt="Travel gallery image">
+                                    alt="Travel gallery image" loading="lazy" decoding="async">
                             </div>
                         </section>
 
