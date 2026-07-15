@@ -16,7 +16,11 @@
                 :key="`${destination.id}-${Math.random()}`"
                 :href="`/destinations/${destination.slug}`"
             >
-                <img :src="destination.hero_image" :alt="destination.title" loading="lazy" decoding="async">
+                <img :src="getResponsiveSrc(destination.hero_image, 1600)"
+                    :srcset="getSrcSet(destination.hero_image)" 
+                    sizes="100vw" :alt="destination.title" 
+                    loading="lazy" 
+                    decoding="async">
 
                 <div class="experience-gradient"></div>
 
@@ -46,6 +50,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 
 const props = defineProps({
     initialDestinations: {

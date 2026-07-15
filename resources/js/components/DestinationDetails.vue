@@ -2,7 +2,9 @@
     <main class="details-page">
 
         <section class="details-hero">
-            <img :src="destination.hero_image" :alt="destination.title">
+            <img class="hero-image" :src="getResponsiveSrc(destination.hero_image, 1600)"
+                :srcset="getSrcSet(destination.hero_image)" sizes="100vw" :alt="destination.title"
+                decoding="async">
 
             <div class="details-hero-overlay"></div>
 
@@ -116,6 +118,8 @@
 </template>
 
 <script setup>
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+
 const props = defineProps({
     initialDestination: {
         type: Object,

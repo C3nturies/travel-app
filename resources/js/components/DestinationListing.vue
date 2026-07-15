@@ -59,7 +59,9 @@
                     <div class="destination-list-card">
 
                         <div class="destination-image-wrapper">
-                            <img :src="destination.hero_image" :alt="destination.title">
+                        <img class="hero-image" :src="getResponsiveSrc(destination.hero_image, 1600)"
+                            :srcset="getSrcSet(destination.hero_image)" sizes="100vw" :alt="destination.title"
+                            decoding="async">
 
                             <span class="destination-badge">
                                 {{ destination.type }}
@@ -108,6 +110,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 
 const props = defineProps({
     initialDestinations: {
