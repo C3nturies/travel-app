@@ -13,13 +13,14 @@
                 <div class="card package-card border-0 shadow-lg">
 
                     <div class="package-image-wrapper">
-                        <img
-                            :src="destination.hero_image"
+                        <LazyImage
+                            :src="getResponsiveSrc(destination.hero_image, 1600)"
+                            :srcset="getSrcSet(destination.hero_image)" sizes="100vw"
                             class="card-img-top"
                             :alt="destination.title"
                             loading="lazy"
                             decoding="async"
-                        >
+                        />
 
                         <span
                             v-if="destination.discount_percent"
@@ -94,6 +95,9 @@
 </template>
 
 <script setup>
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+import LazyImage from './LazyImage.vue'
+
 const props = defineProps({
     initialDestinations: {
         type: Array,
@@ -125,3 +129,15 @@ const formatDate = (dateValue) => {
     })
 }
 </script>
+
+<style scoped>
+.package-image-wrapper {
+    height: 260px;
+    overflow: hidden;
+}
+
+.package-image-wrapper :deep(.lazy-image-wrapper) {
+    width: 100%;
+    height: 100%;
+}
+</style>
