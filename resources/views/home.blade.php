@@ -69,7 +69,7 @@
                 <h2 class="section-title">
                     Popular Destinations
                 </h2>
-                <destination-carousel :initial-destinations='@json($popularDestinations)'></destination-carousel>
+                <destination-carousel :initial-paginator='@json($popularDestinations)'></destination-carousel>
 
             </div>
 
@@ -109,7 +109,7 @@
                     Premium Experiences
                 </h2>
 
-                <experience-carousel :initial-destinations='@json($experienceDestinations)'></experience-carousel>
+                <experience-carousel :initial-paginator='@json($experienceDestinations)'></experience-carousel>
 
             </div>
 

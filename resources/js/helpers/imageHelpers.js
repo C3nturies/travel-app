@@ -1,5 +1,4 @@
 export const getImageBasePath = (imagePath) => {
-    console.log('imagePath:', imagePath)
     if (!imagePath) {
         return ''
     }

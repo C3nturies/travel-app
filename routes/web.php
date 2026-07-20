@@ -1,44 +1,17 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\HomeController;
 use App\Models\Destination;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    
-    $heroDestinations = Destination::query()
-    ->where('featured', true)
-    ->orderByDesc('rating')
-    ->take(5)
-    ->get();
-    
-    $firstHeroDestination = $heroDestinations->first();
-    
-    $featuredDestinations = Destination::query()
-        ->where('featured', true)
-        ->orderByDesc('rating')
-        ->take(6)
-        ->get();
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-    $popularDestinations = Destination::query()
-        ->orderByDesc('rating')
-        ->take(12)
-        ->get();
+Route::get('/ajax/popular-destinations', [HomeController::class, 'popularDestinations'])
+    ->name('ajax.popular-destinations');
 
-    $experienceDestinations = Destination::query()
-        ->whereIn('type', ['Adventure', 'Luxury', 'Nature', 'Beach'])
-        ->orderByDesc('rating')
-        ->take(8)
-        ->get();
-
-    return view('home', [
-        'heroDestinations' => $heroDestinations,
-        'firstHeroDestination' => $firstHeroDestination,
-        'featuredDestinations' => $featuredDestinations,
-        'popularDestinations' => $popularDestinations,
-        'experienceDestinations' => $experienceDestinations,
-    ]);
-});
+Route::get('/ajax/experience-destinations', [HomeController::class, 'experienceDestinations'])
+    ->name('ajax.experience-destinations');
 
 Route::get('/destinations', function () {
     $destinations = Destination::query()
