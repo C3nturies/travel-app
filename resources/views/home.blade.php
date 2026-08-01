@@ -7,13 +7,13 @@
 
     <title>Luxury Travel</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/pages/home.js'])
 
-    @if($heroDestinations->first()?->optimized_hero_image)
+    {{--@if($heroDestinations->first()?->optimized_hero_image)
         <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" >
     @else
-        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}" 
-    @endif
+        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}"> 
+    @endif--}}
 
 
 </head>
@@ -58,11 +58,12 @@
 
         {{--<hero-slider :slides='@json($heroDestinations)'></hero-slider>--}}
 
-        
-        <luxury-showcase></luxury-showcase>
+        <div class="cv-auto">
+            <luxury-showcase></luxury-showcase>
+        </div>        
 
         <!-- CAROUSEL 1 -->
-        <section class="py-5 bg-dark">
+        <section class="py-5 bg-dark cv-auto-large">
 
             <div class="container">
 
@@ -76,7 +77,7 @@
         </section>
 
         <!-- CAROUSEL 2 -->
-        <section class="py-5 bg-light">
+        <section class="py-5 bg-light cv-auto-large">
 
             <div class="container">
 
@@ -92,16 +93,19 @@
         </section>
 
 
-        <section>
+        <section class="cv-auto">
 
             <travel-video-section></travel-video-section>
 
         </section>
 
-        <travel-stats></travel-stats>
+          <!-- STATS -->
+        <div class="cv-auto-small">
+            <travel-stats></travel-stats>
+        </div>
 
         <!-- CAROUSEL 3 -->
-        <section class="py-5 experience-section">
+        <section class="py-5 experience-section cv-auto-large">
 
             <div class="container">
 
@@ -115,11 +119,17 @@
 
         </section>
 
-        <depth-travel-section></depth-travel-section>
+        <!-- DEPTH SECTION -->
+        <div class="cv-auto">
+            <depth-travel-section></depth-travel-section>
+        </div>
 
     </div>
 
-    @include('parts.footer')
+    <!-- FOOTER -->
+    <div class="cv-auto-small">
+        @include('parts.footer')
+    </div>
 
 </body>
 </html>

@@ -1539,3 +1539,18 @@ body {
         width: 100%;
     }
 }
+
+.cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 800px;
+}
+
+.cv-auto-large {
+    content-visibility: auto;
+    contain-intrinsic-size: 1100px;
+}
+
+.cv-auto-small {
+    content-visibility: auto;
+    contain-intrinsic-size: 500px;
+}
