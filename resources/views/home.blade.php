@@ -9,11 +9,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/pages/home.js'])
 
-    {{--@if($heroDestinations->first()?->optimized_hero_image)
+    @if($heroDestinations->first()?->optimized_hero_image)
         <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" >
     @else
         <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}"> 
-    @endif--}}
+    @endif
 
 
 </head>
@@ -57,72 +57,74 @@
 
 
         {{--<hero-slider :slides='@json($heroDestinations)'></hero-slider>--}}
-
-        <div class="cv-auto">
-            <luxury-showcase></luxury-showcase>
-        </div>        
-
-        <!-- CAROUSEL 1 -->
-        <section class="py-5 bg-dark cv-auto-large">
-
-            <div class="container">
-
-                <h2 class="section-title">
-                    Popular Destinations
-                </h2>
-                <destination-carousel :initial-paginator='@json($popularDestinations)'></destination-carousel>
-
+        <lazy-mount min-height="850px" root-margin="700px">
+            <div class="cv-auto">
+                <luxury-showcase></luxury-showcase>
             </div>
+        </lazy-mount>
+     
+        <!-- CAROUSEL 1 -->
+        <lazy-mount min-height="950px" root-margin="700px">
+            <section class="py-5 bg-dark cv-auto-large">
+                <div class="container">
+                    <h2 class="section-title">
+                        Popular Destinations
+                    </h2>
 
-        </section>
+                    <destination-carousel :initial-paginator='@json($popularDestinations)'></destination-carousel>
+                </div>
+            </section>
+        </lazy-mount>
 
         <!-- CAROUSEL 2 -->
-        <section class="py-5 bg-light cv-auto-large">
+        <lazy-mount min-height="900px" root-margin="700px">
+            <section class="py-5 bg-light cv-auto-large">
+                <div class="container">
+                    <h2 class="section-title-dark">
+                        Travel Packages
+                    </h2>
 
-            <div class="container">
-
-                <h2 class="section-title-dark">
-                    Travel Packages
-                </h2>
-
-                <minimal-carousel :initial-destinations='@json($featuredDestinations)'></minimal-carousel>
+                    <minimal-carousel :initial-destinations='@json($featuredDestinations)'></minimal-carousel>
+                </div>
+            </section>
+        </lazy-mount>
 
 
+        <lazy-mount min-height="800px" root-margin="700px">
+            <section class="cv-auto">
+                <travel-video-section></travel-video-section>
+            </section>
+        </lazy-mount>
+
+
+        <!-- STATS -->
+        <lazy-mount min-height="500px" root-margin="700px">
+            <div class="cv-auto-small">
+                <travel-stats></travel-stats>
             </div>
-
-        </section>
-
-
-        <section class="cv-auto">
-
-            <travel-video-section></travel-video-section>
-
-        </section>
-
-          <!-- STATS -->
-        <div class="cv-auto-small">
-            <travel-stats></travel-stats>
-        </div>
+        </lazy-mount>
 
         <!-- CAROUSEL 3 -->
-        <section class="py-5 experience-section cv-auto-large">
+        <lazy-mount min-height="1000px" root-margin="700px">
+            <section class="py-5 experience-section cv-auto-large">
+                <div class="container">
+                    <h2 class="section-title">
+                        Premium Experiences
+                    </h2>
 
-            <div class="container">
-
-                <h2 class="section-title">
-                    Premium Experiences
-                </h2>
-
-                <experience-carousel :initial-paginator='@json($experienceDestinations)'></experience-carousel>
-
-            </div>
-
-        </section>
+                    <experience-carousel
+                        :initial-paginator='@json($experienceDestinations)'
+                    ></experience-carousel>
+                </div>
+            </section>
+        </lazy-mount>
 
         <!-- DEPTH SECTION -->
-        <div class="cv-auto">
-            <depth-travel-section></depth-travel-section>
-        </div>
+        <lazy-mount min-height="850px" root-margin="700px">
+            <div class="cv-auto">
+                <depth-travel-section></depth-travel-section>
+            </div>
+        </lazy-mount>
 
     </div>
 
