@@ -7,7 +7,7 @@
 
     <title>Luxury Travel</title>
 
-    @vite(['resources/css/app.css', 'resources/js/pages/home.js'])
+    @vite(['resources/scss/app.scss', 'resources/js/pages/home.js'])
 
     @if($heroDestinations->first()?->optimized_hero_image)
         <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" >
