@@ -76,6 +76,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+import { useRafThrottle } from '../helpers/useRafThrottle'
 
 const skeletonCount = 3
 
@@ -86,7 +87,6 @@ const props = defineProps({
     }
 })
 
-console.log('Initial paginator:', props.initialPaginator)
 
 const initialData = Array.isArray(props.initialPaginator)
     ? props.initialPaginator
@@ -131,9 +131,9 @@ const checkIfNearEnd = () => {
     }
 }
 
-const handleScroll = () => {
+const handleScroll = useRafThrottle(() => {
     checkIfNearEnd()
-}
+})
 
 const scrollLeft = () => {
     carousel.value?.scrollBy({

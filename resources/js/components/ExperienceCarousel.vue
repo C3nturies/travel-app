@@ -73,6 +73,7 @@
 import { ref, computed } from 'vue'
 import LazyImage from './LazyImage.vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+import { useRafThrottle } from '../helpers/useRafThrottle'
 
 const props = defineProps({
     initialPaginator: {
@@ -115,9 +116,9 @@ const checkIfNearEnd = () => {
     }
 }
 
-const handleScroll = () => {
+const handleScroll = useRafThrottle(() => {
     checkIfNearEnd()
-}
+})
 
 const scrollLeft = () => {
     carousel.value?.scrollBy({

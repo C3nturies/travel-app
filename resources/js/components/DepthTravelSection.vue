@@ -52,6 +52,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRafThrottle } from '../helpers/useRafThrottle'
 
 const sectionRef = ref(null)
 
@@ -59,10 +60,14 @@ const bgScale = ref(1.12)
 const peopleScale = ref(1)
 const peopleY = ref(0)
 
-const handleScroll = () => {
-    if (!sectionRef.value) return
+const updateDepthEffect = () => {
+    const section = sectionRef.value
 
-    const rect = sectionRef.value.getBoundingClientRect()
+    if (!section) {
+        return
+    }
+
+    const rect = section.getBoundingClientRect()
     const windowHeight = window.innerHeight
 
     const progress = Math.min(
@@ -75,9 +80,15 @@ const handleScroll = () => {
     peopleY.value = -progress * 35
 }
 
+
+const handleScroll = useRafThrottle(updateDepthEffect)
+
 onMounted(() => {
-    handleScroll()
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, {
+        passive: true
+    })
+
+    updateDepthEffect()
 })
 
 onUnmounted(() => {

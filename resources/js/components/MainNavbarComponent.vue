@@ -71,6 +71,7 @@
 import flatpickr from 'flatpickr'
 import 'flatpickr/dist/flatpickr.min.css'
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRafThrottle } from '../helpers/useRafThrottle'
 
 const isScrolled = ref(false)
 const isMenuOpen = ref(false)
@@ -78,9 +79,9 @@ const search = ref('')
 const dateInput = ref(null)
 const dateRange = ref('')
 
-const handleScroll = () => {
-    isScrolled.value = window.scrollY > 40
-}
+const handleScroll = useRafThrottle(() => {
+    checkIfNearEnd()
+})
 
 const submitSearch = () => {
     const params = new URLSearchParams()
