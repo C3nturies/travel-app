@@ -80,7 +80,7 @@ const dateInput = ref(null)
 const dateRange = ref('')
 
 const handleScroll = useRafThrottle(() => {
-    checkIfNearEnd()
+    isScrolled.value = window.scrollY > 40
 })
 
 const submitSearch = () => {
