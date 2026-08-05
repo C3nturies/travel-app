@@ -1,22 +1,6 @@
 <template>
     <main class="details-page">
 
-        <section class="details-hero">
-            <img class="hero-image" :src="getResponsiveSrc(destination.hero_image, 1600)"
-                :srcset="getSrcSet(destination.hero_image)" sizes="100vw" :alt="destination.title"
-                decoding="async">
-
-            <div class="details-hero-overlay"></div>
-
-            <div class="container details-hero-content">
-                <span class="details-badge">{{ destination.country }}</span>
-
-                <h1>{{ destination.title }}</h1>
-
-                <p>{{ destination.short_description }}</p>
-            </div>
-        </section>
-
         <section class="details-content">
             <div class="container">
                 <div class="row g-5">
@@ -28,12 +12,21 @@
                             <p>{{ destination.description }}</p>
                         </section>
 
-                        <section class="details-section">
+                      <section v-if="hasGalleryImages" class="details-section">
                             <h2>Gallery</h2>
 
                             <div class="details-gallery">
-                               <img v-for="image in destination.images" :key="image.id" :src="image.image_url"
-                                    alt="Travel gallery image" loading="lazy" decoding="async">
+                                <LazyImage v-for="image in visibleGalleryImages" :key="image.id"
+                                    :src="getResponsiveSrc(image.image_url, 960)" :srcset="getSrcSet(image.image_url)"
+                                    sizes="(max-width: 576px) 92vw, (max-width: 992px) 45vw, 360px"
+                                    alt="Travel gallery image" image-class="gallery-image" root-margin="400px" />
+                            </div>
+
+                            <div v-if="visibleGalleryCount < galleryImages.length" class="text-center mt-4">
+                                <button type="button" class="btn btn-outline-warning rounded-pill px-4"
+                                    @click="showMoreGalleryImages">
+                                    Show more photos
+                                </button>
                             </div>
                         </section>
 
@@ -61,6 +54,7 @@
                                     class="itinerary-item"
                                 >
                                     <span>Day {{ day.day }}</span>
+
                                     <div>
                                         <h4>{{ day.title }}</h4>
                                         <p>{{ day.description }}</p>
@@ -69,13 +63,20 @@
                             </div>
                         </section>
 
-                        <section class="details-section">
+                        <section
+                            v-if="destination.reviews && destination.reviews.length > 0"
+                            class="details-section"
+                        >
                             <h2>Traveler reviews</h2>
 
                             <div class="review-list">
-                               <div v-for="review in destination.reviews" :key="review.id" class="review-card">
+                                <div
+                                    v-for="review in destination.reviews"
+                                    :key="review.id"
+                                    class="review-card"
+                                >
                                     <strong>{{ review.reviewer_name }}</strong>
-                                    <span>★ {{ review.rating }}</span>
+                                    <span>★ {{ formatRating(review.rating) }}</span>
                                     <p>{{ review.comment }}</p>
                                 </div>
                             </div>
@@ -85,7 +86,7 @@
 
                     <div class="col-lg-4">
                         <aside class="booking-card">
-                            <span class="price">€{{ destination.price }}</span>
+                            <span class="price">€{{ formatPrice(destination.price) }}</span>
                             <p>per person</p>
 
                             <div class="booking-info">
@@ -95,12 +96,15 @@
                                 </div>
 
                                 <div>
-                                    <strong>{{ destination.rating }}</strong>
+                                    <strong>{{ formatRating(destination.rating) }}</strong>
                                     <span>rating</span>
                                 </div>
                             </div>
-                            <a :href="`/booking/${destination.slug}`"
-                                class="btn btn-warning w-100 rounded-pill py-3 mt-4">
+
+                            <a
+                                :href="`/booking/${destination.slug}`"
+                                class="btn btn-warning w-100 rounded-pill py-3 mt-4"
+                            >
                                 Book this trip
                             </a>
 
@@ -118,6 +122,8 @@
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
+import LazyImage from './LazyImage.vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 
 const props = defineProps({
@@ -125,9 +131,47 @@ const props = defineProps({
         type: Object,
         required: true
     }
-});
+})
 
-const destination = props.initialDestination;
+const destination = props.initialDestination
+
+const visibleGalleryCount = ref(4)
+
+const galleryImages = computed(() => {
+    return (destination.images || []).filter((image) => {
+        const imageUrl = image.image_url || ''
+
+        if (!imageUrl) {
+            return false
+        }
+
+        if (imageUrl.startsWith('http')) {
+            return false
+        }
+
+        return imageUrl.includes('/images/destinations/')
+    })
+})
+
+const hasGalleryImages = computed(() => {
+    return galleryImages.value.length > 0
+})
+
+const visibleGalleryImages = computed(() => {
+    return galleryImages.value.slice(0, visibleGalleryCount.value)
+})
+
+const showMoreGalleryImages = () => {
+    visibleGalleryCount.value += 4
+}
+
+const formatPrice = (price) => {
+    return Number(price || 0).toFixed(0)
+}
+
+const formatRating = (rating) => {
+    return Number(rating || 0).toFixed(1)
+}
 
 const highlights = [
     'Private accommodation',
@@ -160,71 +204,4 @@ const itinerary = [
         description: 'Breakfast and transfer to the airport.'
     }
 ]
-
-const destination_static = {
-    title: 'Bali Paradise Escape',
-    country: 'Indonesia',
-    price: 1890,
-    days: 8,
-    rating: 4.9,
-    heroImage: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4',
-    shortDescription: 'Tropical beaches, private villas and unforgettable sunsets.',
-    description:
-        'Experience Bali through a premium travel package combining luxury accommodation, tropical landscapes, cultural experiences and curated activities. This page is intentionally rich with images and dynamic content, making it useful for performance testing.',
-    gallery: [
-        'https://images.unsplash.com/photo-1537996194471-e657df975ab4',
-        'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2',
-        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
-        'https://images.unsplash.com/photo-1573843981267-be1999ff37cd',
-        'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2',
-        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee'
-    ],
-    highlights: [
-        'Private villa accommodation',
-        'Guided cultural tours',
-        'Luxury beach experience',
-        'Sunset dinner',
-        'Airport transfer',
-        'Local food tasting'
-    ],
-    itinerary: [
-        {
-            day: 1,
-            title: 'Arrival in Bali',
-            description: 'Private transfer to your luxury villa and welcome dinner.'
-        },
-        {
-            day: 2,
-            title: 'Beach relaxation',
-            description: 'A full day at premium beach clubs and tropical beaches.'
-        },
-        {
-            day: 3,
-            title: 'Cultural discovery',
-            description: 'Visit temples, local markets and traditional villages.'
-        },
-        {
-            day: 4,
-            title: 'Island adventure',
-            description: 'Boat trip, snorkeling and sunset experience.'
-        }
-    ],
-    reviews: [
-        {
-            name: 'Ana K.',
-            rating: 5,
-            comment: 'Amazing experience, everything was perfectly organized.'
-        },
-        {
-            name: 'Marko P.',
-            rating: 4.8,
-            comment: 'Beautiful destination and excellent accommodation.'
-        },
-        {
-            name: 'Ivana R.',
-            rating: 4.9,
-            comment: 'The trip felt luxurious and very well planned.'
-        }
-    ]
-}
 </script>
