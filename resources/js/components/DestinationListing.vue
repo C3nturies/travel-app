@@ -7,30 +7,46 @@
 
                     <div class="col-lg-4">
                         <label>Search destination</label>
+
                         <input
                             v-model="search"
                             type="text"
                             class="form-control"
                             placeholder="Search Bali, Paris, Iceland..."
+                            @input="refreshWithDebounce"
                         >
                     </div>
 
                     <div class="col-lg-3">
                         <label>Travel type</label>
-                        <select v-model="selectedType" class="form-select">
-                            <option value="">All types</option>
-                            <option value="Beach">Beach</option>
-                            <option value="City">City</option>
-                            <option value="Adventure">Adventure</option>
-                            <option value="Luxury">Luxury</option>
-                            <option value="Nature">Nature</option>
+
+                        <select
+                            v-model="selectedType"
+                            class="form-select"
+                            @change="refreshDestinations"
+                        >
+                            <option value="all">All types</option>
+
+                            <option
+                                v-for="type in types"
+                                :key="type"
+                                :value="type"
+                            >
+                                {{ type }}
+                            </option>
                         </select>
                     </div>
 
                     <div class="col-lg-3">
                         <label>Sort by</label>
-                        <select v-model="sortBy" class="form-select">
+
+                        <select
+                            v-model="sortBy"
+                            class="form-select"
+                            @change="refreshDestinations"
+                        >
                             <option value="popular">Most popular</option>
+                            <option value="rating">Highest rated</option>
                             <option value="price-low">Price: low to high</option>
                             <option value="price-high">Price: high to low</option>
                             <option value="duration">Duration</option>
@@ -38,7 +54,11 @@
                     </div>
 
                     <div class="col-lg-2">
-                        <button class="btn btn-warning w-100" @click="resetFilters">
+                        <button
+                            class="btn btn-warning w-100"
+                            type="button"
+                            @click="resetFilters"
+                        >
                             Reset
                         </button>
                     </div>
@@ -47,21 +67,50 @@
             </div>
 
             <div class="results-info">
-                Showing {{ visibleDestinations.length }} of {{ filteredDestinations.length }} destinations
+                Showing {{ destinations.length }} of {{ totalDestinations }} destinations
             </div>
 
-            <div class="row g-4">
+            <div
+                v-if="isRefreshing"
+                class="row g-4"
+            >
                 <div
-                    v-for="destination in visibleDestinations"
+                    v-for="index in skeletonCount"
+                    :key="`refresh-skeleton-${index}`"
+                    class="col-md-6 col-xl-4"
+                >
+                    <div class="destination-list-card skeleton-list-card">
+                        <div class="skeleton-image"></div>
+
+                        <div class="destination-card-body">
+                            <div class="skeleton-line medium"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line long"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                v-else
+                class="row g-4"
+            >
+                <div
+                    v-for="destination in destinations"
                     :key="destination.id"
                     class="col-md-6 col-xl-4"
                 >
                     <div class="destination-list-card">
 
                         <div class="destination-image-wrapper">
-                        <img class="hero-image" :src="getResponsiveSrc(destination.hero_image, 1600)"
-                            :srcset="getSrcSet(destination.hero_image)" sizes="100vw" :alt="destination.title"
-                            decoding="async">
+                            <LazyImage
+                                :src="getResponsiveSrc(destination.hero_image, 960)"
+                                :srcset="getSrcSet(destination.hero_image)"
+                                sizes="(max-width: 576px) 92vw, (max-width: 992px) 45vw, 33vw"
+                                :alt="destination.title"
+                                image-class="hero-image"
+                                root-margin="400px"
+                            />
 
                             <span class="destination-badge">
                                 {{ destination.type }}
@@ -76,7 +125,7 @@
                                 </div>
 
                                 <span class="rating">
-                                    ★ {{ destination.rating }}
+                                    ★ {{ formatRating(destination.rating) }}
                                 </span>
                             </div>
 
@@ -86,10 +135,13 @@
 
                             <div class="destination-meta">
                                 <span>{{ destination.days }} days</span>
-                                <span>From €{{ destination.price }}</span>
+                                <span>From €{{ formatPrice(destination.price) }}</span>
                             </div>
 
-                            <a :href="`/destinations/${destination.slug}`" class="btn btn-outline-warning w-100 mt-3">
+                            <a
+                                :href="`/destinations/${destination.slug}`"
+                                class="btn btn-outline-warning w-100 mt-3"
+                            >
                                 View details
                             </a>
                         </div>
@@ -98,10 +150,60 @@
                 </div>
             </div>
 
-            <div class="text-center mt-5" v-if="visibleCount < filteredDestinations.length">
-                <button class="btn btn-warning rounded-pill px-5 py-3" @click="loadMore">
-                    Load more destinations
+            <div
+                v-if="!isRefreshing && destinations.length === 0"
+                class="empty-destinations"
+            >
+                No destinations found.
+            </div>
+
+            <div
+                v-if="isLoadingMore"
+                class="row g-4 mt-2"
+            >
+                <div
+                    v-for="index in 3"
+                    :key="`load-more-skeleton-${index}`"
+                    class="col-md-6 col-xl-4"
+                >
+                    <div class="destination-list-card skeleton-list-card">
+                        <div class="skeleton-image"></div>
+
+                        <div class="destination-card-body">
+                            <div class="skeleton-line medium"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line long"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="text-center mt-5"
+                v-if="!isRefreshing"
+            >
+                <button
+                    v-if="hasMore"
+                    class="btn btn-warning rounded-pill px-5 py-3"
+                    type="button"
+                    :disabled="isLoadingMore"
+                    @click="loadMore"
+                >
+                    <span v-if="!isLoadingMore">
+                        Load more destinations
+                    </span>
+
+                    <span v-else>
+                        Loading destinations...
+                    </span>
                 </button>
+
+                <p
+                    v-else-if="destinations.length > 0"
+                    class="all-loaded-text"
+                >
+                    All destinations loaded.
+                </p>
             </div>
 
         </div>
@@ -109,201 +211,273 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
+import LazyImage from './LazyImage.vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 
 const props = defineProps({
-    initialDestinations: {
+    initialPaginator: {
+        type: Object,
+        required: true
+    },
+
+    types: {
         type: Array,
         default: () => []
+    },
+
+    initialFilters: {
+        type: Object,
+        default: () => ({
+            search: '',
+            type: 'all',
+            sort: 'popular'
+        })
+    },
+
+    ajaxEndpoint: {
+        type: String,
+        default: '/ajax/destinations'
     }
 })
 
-const search = ref('')
-const selectedType = ref('')
-const sortBy = ref('popular')
-const visibleCount = ref(9)
-
-const destinations = props.initialDestinations
-
-const destinations_static = [
-    {
-        id: 1,
-        title: 'Bali Paradise Escape',
-        country: 'Indonesia',
-        type: 'Beach',
-        price: 1890,
-        days: 8,
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4',
-        description: 'Tropical beaches, private villas and unforgettable sunsets.'
-    },
-    {
-        id: 2,
-        title: 'Santorini Luxury Stay',
-        country: 'Greece',
-        type: 'Luxury',
-        price: 2490,
-        days: 6,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff',
-        description: 'White villages, blue domes and premium Mediterranean views.'
-    },
-    {
-        id: 3,
-        title: 'Tokyo Urban Discovery',
-        country: 'Japan',
-        type: 'City',
-        price: 2190,
-        days: 7,
-        rating: 4.7,
-        image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf',
-        description: 'A vibrant mix of modern culture, food and tradition.'
-    },
-    {
-        id: 4,
-        title: 'Iceland Northern Lights',
-        country: 'Iceland',
-        type: 'Nature',
-        price: 2790,
-        days: 9,
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee',
-        description: 'Glaciers, waterfalls and magical northern lights.'
-    },
-    {
-        id: 5,
-        title: 'Swiss Alps Adventure',
-        country: 'Switzerland',
-        type: 'Adventure',
-        price: 3190,
-        days: 7,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
-        description: 'Mountain escapes, scenic trains and alpine landscapes.'
-    },
-    {
-        id: 6,
-        title: 'Dubai Premium Experience',
-        country: 'United Arab Emirates',
-        type: 'Luxury',
-        price: 3990,
-        days: 5,
-        rating: 4.6,
-        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c',
-        description: 'Modern architecture, desert tours and luxury resorts.'
-    },
-    {
-        id: 7,
-        title: 'Maldives Ocean Retreat',
-        country: 'Maldives',
-        type: 'Beach',
-        price: 4290,
-        days: 10,
-        rating: 5.0,
-        image: 'https://images.unsplash.com/photo-1573843981267-be1999ff37cd',
-        description: 'Crystal clear water, overwater villas and pure relaxation.'
-    },
-    {
-        id: 8,
-        title: 'Paris Romantic Weekend',
-        country: 'France',
-        type: 'City',
-        price: 1390,
-        days: 4,
-        rating: 4.5,
-        image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34',
-        description: 'Romantic streets, fine dining and iconic landmarks.'
-    },
-    {
-        id: 9,
-        title: 'Morocco Desert Journey',
-        country: 'Morocco',
-        type: 'Adventure',
-        price: 1690,
-        days: 6,
-        rating: 4.6,
-        image: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429',
-        description: 'Sahara dunes, camel rides and traditional riads.'
-    },
-    {
-        id: 10,
-        title: 'Thailand Island Hopping',
-        country: 'Thailand',
-        type: 'Beach',
-        price: 1790,
-        days: 9,
-        rating: 4.7,
-        image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
-        description: 'Tropical islands, turquoise sea and vibrant nightlife.'
-    },
-    {
-        id: 11,
-        title: 'Norway Fjord Explorer',
-        country: 'Norway',
-        type: 'Nature',
-        price: 2890,
-        days: 8,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b',
-        description: 'Dramatic fjords, scenic cruises and Nordic landscapes.'
-    },
-    {
-        id: 12,
-        title: 'New York City Lights',
-        country: 'United States',
-        type: 'City',
-        price: 2390,
-        days: 6,
-        rating: 4.4,
-        image: 'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee',
-        description: 'Skyscrapers, museums, Broadway and endless city energy.'
-    }
-]
-
-const filteredDestinations = computed(() => {
-    let results = destinations.filter(destination => {
-        const matchesSearch =
-            destination.title.toLowerCase().includes(search.value.toLowerCase()) ||
-            destination.country.toLowerCase().includes(search.value.toLowerCase())
-
-        const matchesType =
-            selectedType.value === '' || destination.type === selectedType.value
-
-        return matchesSearch && matchesType
-    })
-
-    if (sortBy.value === 'price-low') {
-        results = [...results].sort((a, b) => a.price - b.price)
+const getInitialData = () => {
+    if (Array.isArray(props.initialPaginator)) {
+        return props.initialPaginator
     }
 
-    if (sortBy.value === 'price-high') {
-        results = [...results].sort((a, b) => b.price - a.price)
-    }
+    return props.initialPaginator.data || []
+}
 
-    if (sortBy.value === 'duration') {
-        results = [...results].sort((a, b) => a.days - b.days)
-    }
+const destinations = ref([...getInitialData()])
 
-    if (sortBy.value === 'popular') {
-        results = [...results].sort((a, b) => b.rating - a.rating)
-    }
+const currentPage = ref(
+    Array.isArray(props.initialPaginator)
+        ? 1
+        : props.initialPaginator.current_page || 1
+)
 
-    return results
+const lastPage = ref(
+    Array.isArray(props.initialPaginator)
+        ? 1
+        : props.initialPaginator.last_page || 1
+)
+
+const totalDestinations = ref(
+    Array.isArray(props.initialPaginator)
+        ? props.initialPaginator.length
+        : props.initialPaginator.total || destinations.value.length
+)
+
+const search = ref(props.initialFilters.search || '')
+const selectedType = ref(props.initialFilters.type || 'all')
+const sortBy = ref(props.initialFilters.sort || 'popular')
+
+const isRefreshing = ref(false)
+const isLoadingMore = ref(false)
+
+const skeletonCount = 9
+
+let debounceTimer = null
+
+const hasMore = computed(() => {
+    return currentPage.value < lastPage.value
 })
 
-const visibleDestinations = computed(() => {
-    return filteredDestinations.value.slice(0, visibleCount.value)
-})
+const wait = (ms) => {
+    return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+const formatPrice = (price) => {
+    return Number(price || 0).toFixed(0)
+}
+
+const formatRating = (rating) => {
+    return Number(rating || 0).toFixed(1)
+}
+
+const buildUrl = (page = 1) => {
+    const params = new URLSearchParams()
+
+    params.set('page', page)
+
+    if (search.value.trim()) {
+        params.set('search', search.value.trim())
+    }
+
+    if (selectedType.value && selectedType.value !== 'all') {
+        params.set('type', selectedType.value)
+    }
+
+    if (sortBy.value) {
+        params.set('sort', sortBy.value)
+    }
+
+    return `${props.ajaxEndpoint}?${params.toString()}`
+}
+
+const updateBrowserUrl = () => {
+    const params = new URLSearchParams()
+
+    if (search.value.trim()) {
+        params.set('search', search.value.trim())
+    }
+
+    if (selectedType.value && selectedType.value !== 'all') {
+        params.set('type', selectedType.value)
+    }
+
+    if (sortBy.value && sortBy.value !== 'popular') {
+        params.set('sort', sortBy.value)
+    }
+
+    const queryString = params.toString()
+
+    const newUrl = queryString
+        ? `/destinations?${queryString}`
+        : '/destinations'
+
+    window.history.replaceState({}, '', newUrl)
+}
+
+const fetchDestinations = async (page = 1, append = false) => {
+    if (append) {
+        isLoadingMore.value = true
+    } else {
+        isRefreshing.value = true
+    }
+
+    const loadingStart = performance.now()
+
+    try {
+        const response = await fetch(buildUrl(page), {
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch destinations')
+        }
+
+        const result = await response.json()
+
+        const elapsed = performance.now() - loadingStart
+        const minimumLoadingTime = append ? 350 : 250
+
+        if (elapsed < minimumLoadingTime) {
+            await wait(minimumLoadingTime - elapsed)
+        }
+
+        if (append) {
+            destinations.value.push(...result.data)
+        } else {
+            destinations.value = [...result.data]
+        }
+
+        currentPage.value = result.current_page
+        lastPage.value = result.last_page
+        totalDestinations.value = result.total
+
+        updateBrowserUrl()
+    } catch (error) {
+        console.error('Destination listing error:', error)
+    } finally {
+        isRefreshing.value = false
+        isLoadingMore.value = false
+    }
+}
+
+const refreshDestinations = () => {
+    fetchDestinations(1, false)
+}
+
+const refreshWithDebounce = () => {
+    clearTimeout(debounceTimer)
+
+    debounceTimer = setTimeout(() => {
+        refreshDestinations()
+    }, 350)
+}
 
 const loadMore = () => {
-    visibleCount.value += 6
+    if (isLoadingMore.value || !hasMore.value) {
+        return
+    }
+
+    fetchDestinations(currentPage.value + 1, true)
 }
 
 const resetFilters = () => {
     search.value = ''
-    selectedType.value = ''
+    selectedType.value = 'all'
     sortBy.value = 'popular'
-    visibleCount.value = 9
+
+    fetchDestinations(1, false)
 }
+
+onBeforeUnmount(() => {
+    clearTimeout(debounceTimer)
+})
 </script>
+
+<style scoped>
+.destination-image-wrapper :deep(.lazy-image-wrapper) {
+    width: 100%;
+    height: 100%;
+}
+
+.skeleton-list-card {
+    min-height: 470px;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.skeleton-image {
+    height: 280px;
+    background: linear-gradient(
+        90deg,
+        #e5e7eb 0%,
+        #f3f4f6 50%,
+        #e5e7eb 100%
+    );
+    background-size: 200% 100%;
+    animation: listing-skeleton-loading 1.3s infinite;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    margin-bottom: 14px;
+}
+
+.skeleton-line.short {
+    width: 40%;
+}
+
+.skeleton-line.medium {
+    width: 65%;
+}
+
+.skeleton-line.long {
+    width: 90%;
+}
+
+.empty-destinations,
+.all-loaded-text {
+    color: #64748b;
+    font-weight: 700;
+}
+
+@keyframes listing-skeleton-loading {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+</style>

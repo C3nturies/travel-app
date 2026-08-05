@@ -13,31 +13,16 @@ Route::get('/ajax/popular-destinations', [HomeController::class, 'popularDestina
 Route::get('/ajax/experience-destinations', [HomeController::class, 'experienceDestinations'])
     ->name('ajax.experience-destinations');
 
-Route::get('/destinations', function () {
-    $destinations = Destination::query()
-        ->orderByDesc('rating')
-        ->get();
+use App\Http\Controllers\DestinationController;
 
-    return view('destinations', [
-        'destinations' => $destinations
-    ]);
-});
+Route::get('/destinations', [DestinationController::class, 'index'])
+    ->name('destinations.index');
 
-Route::get('/destinations/{slug}', function ($slug) {
-    $destination = Destination::query()
-        ->with([
-            'images' => function ($query) {
-                $query->orderBy('sort_order');
-            },
-            'reviews'
-        ])
-        ->where('slug', $slug)
-        ->firstOrFail();
+Route::get('/ajax/destinations', [DestinationController::class, 'ajax'])
+    ->name('ajax.destinations');
 
-    return view('destination-details', [
-        'destination' => $destination
-    ]);
-});
+Route::get('/destinations/{slug}', [DestinationController::class, 'show'])
+    ->name('destinations.show');
 
 Route::get('/booking/{slug?}', function ($slug = null) {
     $destinations = Destination::query()
