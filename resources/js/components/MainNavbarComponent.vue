@@ -14,14 +14,14 @@
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#navbarNav"
-                @click="isMenuOpen = !isMenuOpen"
+                @click="toggleMenu"
             >
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="collapse navbar-collapse" :class="{show: isMenuOpen}" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center gap-lg-2">
                     <li class="nav-item">
                         <a class="nav-link travel-link" href="/">Home</a>
@@ -95,6 +95,10 @@ const submitSearch = () => {
     }
 
     window.location.href = `/destinations?${params.toString()}`
+}
+
+const toggleMenu = () => {
+    isMenuOpen.value = !isMenuOpen.value
 }
 
 onMounted(() => {

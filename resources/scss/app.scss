@@ -14,6 +14,8 @@
 @import "bootstrap/scss/containers";
 @import "bootstrap/scss/grid";
 
+@import "bootstrap/scss/transitions";
+
 // Bootstrap components 
 @import "bootstrap/scss/buttons";
 @import "bootstrap/scss/nav";
@@ -34,21 +36,27 @@
 | Custom application CSS
 |--------------------------------------------------------------------------
 */
-/*@import 'tailwindcss';*/
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root {
+    --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-body {
-    background: #0f172a;
-    font-family: 'Inter', sans-serif;
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.section-title,
+.section-title-dark,
+.video-title,
+.hero-content h1,
+.destination-card h3,
+.package-card h3,
+.experience-card h3 {
+    font-family: var(--font-main);
 }
 
 /* PREMIUM TRAVEL NAVBAR */
