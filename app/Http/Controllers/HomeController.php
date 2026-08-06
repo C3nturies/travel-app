@@ -46,23 +46,10 @@ class HomeController extends Controller
 
         $featuredDestinations = $this->toObjectCollection($featuredDestinations);
 
-        $popularDestinations = Destination::query()
-            ->select($this->destinationCardColumns())
-            ->orderByDesc('rating')
-            ->paginate(3);
-
-        $experienceDestinations = Destination::query()
-            ->select($this->destinationCardColumns())
-            ->whereIn('type', ['Adventure', 'Luxury', 'Nature', 'Beach'])
-            ->orderByDesc('rating')
-            ->paginate(3, ['*'], 'experience_page');
-
         return view('home', [
             'heroDestinations' => $heroDestinations,
             'firstHeroDestination' => $firstHeroDestination,
             'featuredDestinations' => $featuredDestinations,
-            'popularDestinations' => $popularDestinations,
-            'experienceDestinations' => $experienceDestinations,
         ]);
     }
 

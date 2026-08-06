@@ -322,13 +322,18 @@ h6,
 
 /* DESTINATION CARDS */
 
-.destination-card {
-    min-width: 350px;
-    height: 450px;
-    position: relative;
-    border-radius: 20px;
-    overflow: hidden;
-    flex-shrink: 0;
+@media (max-width: 992px) {
+    .destination-card {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+}
+
+@media (max-width: 576px) {
+    .destination-card {
+        flex: 0 0 88%;
+        max-width: 88%;
+    }
 }
 
 .destination-card img {
@@ -1302,14 +1307,37 @@ h6,
 .experience-wrapper::-webkit-scrollbar {
     display: none;
 }
-.destination-card {
-    min-width: 350px;
+
+.carousel-scroll > .destination-card {
+    flex: 0 0 calc((100% - 2rem) / 2);
+    width: calc((100% - 2rem) / 2);
+    min-width: calc((100% - 2rem) / 2);
+    max-width: calc((100% - 2rem) / 2);
+
     height: 450px;
     position: relative;
     border-radius: 26px;
     overflow: hidden;
-    flex-shrink: 0;
+    scroll-snap-align: start;
     cursor: pointer;
+}
+
+@media (max-width: 992px) {
+    .carousel-scroll > .destination-card {
+        flex: 0 0 75%;
+        width: 75%;
+        min-width: 75%;
+        max-width: 75%;
+    }
+}
+
+@media (max-width: 576px) {
+    .carousel-scroll > .destination-card {
+        flex: 0 0 88%;
+        width: 88%;
+        min-width: 88%;
+        max-width: 88%;
+    }
 }
 
 .destination-hover-layer {
@@ -1448,6 +1476,15 @@ h6,
 .carousel-scroll:active,
 .experience-wrapper:active {
     cursor: grabbing;
+}
+
+.carousel-scroll {
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 1rem;
 }
 
 .carousel-btn {
@@ -1655,4 +1692,22 @@ h6,
 .cv-auto-small {
     content-visibility: auto;
     contain-intrinsic-size: 500px;
+}
+
+.stats-lazy-mount,
+.stats-lazy-mount .lazy-mount {
+    background: #020617;
+    border: none !important;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.stats-section {
+    padding: 120px 0;
+    overflow: hidden;
+}
+
+.stats-section::before,
+.stats-section::after {
+    display: none;
 }

@@ -74,7 +74,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 import { useRafThrottle } from '../helpers/useRafThrottle'
 
@@ -83,29 +83,48 @@ const skeletonCount = 3
 const props = defineProps({
     initialPaginator: {
         type: Object,
-        required: true
+    },
+    endpoint: {
+        type: String,
+        default: '/ajax/popular-destinations'
     }
 })
 
 
-const initialData = Array.isArray(props.initialPaginator)
-    ? props.initialPaginator
-    : props.initialPaginator.data
+const loadInitialData = async () => {
+    if (hasLoadedInitialData.value || isLoading.value) {
+        return
+    }
 
-const destinations = ref([...initialData])
+    isLoading.value = true
 
-const currentPage = ref(
-    Array.isArray(props.initialPaginator)
-        ? 1
-        : props.initialPaginator.current_page
-)
+    try {
+        const response = await fetch(`${props.endpoint}?page=1`, {
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
 
-const lastPage = ref(
-    Array.isArray(props.initialPaginator)
-        ? 1
-        : props.initialPaginator.last_page
-)
+        const result = await response.json()
 
+        destinations.value = [...result.data]
+        currentPage.value = result.current_page
+        lastPage.value = result.last_page
+        hasLoadedInitialData.value = true
+    } catch (error) {
+        console.error('Initial popular destinations load failed:', error)
+    } finally {
+        isLoading.value = false
+    }
+}
+
+const destinations = ref(props.initialPaginator?.data ? [...props.initialPaginator.data] : [])
+
+const currentPage = ref(props.initialPaginator?.current_page || 0)
+
+const lastPage = ref(props.initialPaginator?.last_page || 1)
+const hasLoadedInitialData = ref(Boolean(props.initialPaginator?.data?.length))
 const carousel = ref(null)
 const isLoading = ref(false)
 
@@ -173,6 +192,10 @@ const scrollRight = async () => {
     }, 350)
 }
 
+onMounted(() => {
+    loadInitialData()
+})
+
 const startDrag = (event) => {
     if (!carousel.value) return
 
@@ -221,7 +244,7 @@ const loadMoreDestinations = async () => {
     try {
         const nextPage = currentPage.value + 1
 
-        const response = await fetch(`/ajax/popular-destinations?page=${nextPage}`, {
+        const response = await fetch(`${props.endpoint}?page=${nextPage}`, {
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'

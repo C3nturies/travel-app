@@ -70,7 +70,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import LazyImage from './LazyImage.vue'
 import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 import { useRafThrottle } from '../helpers/useRafThrottle'
@@ -79,13 +79,44 @@ const props = defineProps({
     initialPaginator: {
         type: Object,
         required: true
+    },
+    endpoint: {
+        type: String,
+        default: '/ajax/experience-destinations'
     }
 })
 
-const destinations = ref([...props.initialPaginator.data])
-const currentPage = ref(props.initialPaginator.current_page)
-const lastPage = ref(props.initialPaginator.last_page)
+const loadInitialData = async () => {
+    if (hasLoadedInitialData.value || isLoading.value) {
+        return
+    }
 
+    isLoading.value = true
+
+    try {
+        const response = await fetch(`${props.endpoint}?experience_page=1`, {
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+
+        const result = await response.json()
+
+        destinations.value = [...result.data]
+        currentPage.value = result.current_page
+        lastPage.value = result.last_page
+        hasLoadedInitialData.value = true
+    } catch (error) {
+        console.error('Initial popular destinations load failed:', error)
+    } finally {
+        isLoading.value = false
+    }
+}
+const destinations = ref(props.initialPaginator?.data ? [...props.initialPaginator.data] : [])
+const currentPage = ref(props.initialPaginator?.current_page || 0)
+const lastPage = ref(props.initialPaginator?.last_page || 1)
+const hasLoadedInitialData = ref(Boolean(props.initialPaginator?.data?.length))
 const carousel = ref(null)
 const isLoading = ref(false)
 const skeletonCount = 3
@@ -97,6 +128,10 @@ const hasMore = computed(() => {
 let isDragging = false
 let startX = 0
 let scrollStart = 0
+
+onMounted(() => {
+    loadInitialData()
+})
 
 const wait = (ms) => {
     return new Promise(resolve => setTimeout(resolve, ms))
@@ -193,7 +228,7 @@ const loadMoreExperiences = async () => {
     try {
         const nextPage = currentPage.value + 1
 
-        const response = await fetch(`/ajax/experience-destinations?experience_page=${nextPage}`, {
+        const response = await fetch(`${props.endpoint}?experience_page=${nextPage}`, {
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'

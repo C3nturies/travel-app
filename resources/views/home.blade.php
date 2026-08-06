@@ -71,7 +71,7 @@
                         Popular Destinations
                     </h2>
 
-                    <destination-carousel :initial-paginator='@json($popularDestinations)'></destination-carousel>
+                    <destination-carousel endpoint="{{ route('ajax.popular-destinations') }}"></destination-carousel>
                 </div>
             </section>
         </lazy-mount>
@@ -98,7 +98,7 @@
 
 
         <!-- STATS -->
-        <lazy-mount min-height="500px" root-margin="700px">
+        <lazy-mount min-height="500px" root-margin="700px" class="stats-lazy-mount">
             <div class="cv-auto-small">
                 <travel-stats></travel-stats>
             </div>
@@ -112,9 +112,7 @@
                         Premium Experiences
                     </h2>
 
-                    <experience-carousel
-                        :initial-paginator='@json($experienceDestinations)'
-                    ></experience-carousel>
+                    <experience-carousel endpoint="{{ route('ajax.experience-destinations') }}"></experience-carousel>
                 </div>
             </section>
         </lazy-mount>
