@@ -8,6 +8,50 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
+
+    public function create(?string $slug = null)
+    {
+        $destination = null;
+
+        if ($slug) {
+            $destination = Destination::query()
+                ->select([
+                    'id',
+                    'title',
+                    'slug',
+                    'country',
+                    'type',
+                    'price',
+                    'rating',
+                    'days',
+                    'hero_image',
+                    'optimized_hero_image',
+                    'short_description',
+                ])
+                ->where('slug', $slug)
+                ->firstOrFail();
+        }
+
+        $destinations = Destination::query()
+            ->select([
+                'id',
+                'title',
+                'slug',
+                'price',
+                'days',
+                'rating',
+                'country',
+            ])
+            ->orderBy('title')
+            ->get();
+
+        return view('booking', [
+            'destination' => $destination,
+            'destinations' => $destinations,
+            'selectedSlug' => $slug,
+        ]);
+    }
+    
     public function store(Request $request)
     {
 

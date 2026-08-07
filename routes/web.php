@@ -24,17 +24,8 @@ Route::get('/ajax/destinations', [DestinationController::class, 'ajax'])
 Route::get('/destinations/{slug}', [DestinationController::class, 'show'])
     ->name('destinations.show');
 
-Route::get('/booking/{slug?}', function ($slug = null) {
-    $destinations = Destination::query()
-        ->orderBy('title')
-        ->get(['id', 'title', 'slug', 'price']);
-
-    return view('booking', [
-        'slug' => $slug,
-        'destinations' => $destinations,
-    ]);
-});
-
+Route::get('/booking/{slug?}', [BookingController::class, 'create'])
+    ->name('booking.create');
 
 Route::post('/bookings', [BookingController::class, 'store'])
     ->name('bookings.store');

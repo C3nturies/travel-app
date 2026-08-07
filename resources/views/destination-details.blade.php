@@ -14,7 +14,7 @@
     <main-navbar></main-navbar>
 
     @php
-        $heroImage = $destination->optimized_hero_image ?: $destination->hero_image;
+        $heroImage = $destination->hero_image;
         $heroBase = preg_replace('/\.(webp|jpg|jpeg|png)$/i', '', $heroImage);
     @endphp
 

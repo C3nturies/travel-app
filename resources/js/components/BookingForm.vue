@@ -1,14 +1,5 @@
 <template>
     <main class="booking-page">
-
-        <section class="booking-hero">
-            <div class="container">
-                <span>TRAVEL BOOKING</span>
-                <h1>Plan your perfect journey</h1>
-                <p>Complete your booking request in a few simple steps.</p>
-            </div>
-        </section>
-
         <section class="booking-content">
             <div class="container">
                 <div class="row g-5">
@@ -194,8 +185,10 @@
                                         v-else
                                         type="submit"
                                         class="btn btn-warning rounded-pill px-5"
+                                        :disabled="isSubmitting"
                                     >
-                                        Submit booking
+                                        <span v-if="!isSubmitting">Submit booking</span>
+                                        <span v-else>Submitting...</span>
                                     </button>
                                 </div>
 
@@ -247,7 +240,6 @@
 </template>
 
 <script setup>
-import $ from 'jquery'
 import { ref, reactive, computed } from 'vue'
 
 const props = defineProps({
@@ -261,6 +253,7 @@ const props = defineProps({
 
 const currentStep = ref(1)
 const submitted = ref(false)
+const isSubmitting = ref(false)
 
 const steps = [
     { number: 1, label: 'Trip' },
@@ -398,8 +391,14 @@ const previousStep = () => {
     currentStep.value--
 }
 
-const submitBooking = () => {
+const submitBooking = async () => {
     submitted.value = false
+
+    if (isSubmitting.value) {
+        return
+    }
+
+    isSubmitting.value = true
 
     const csrfToken = document
         .querySelector('meta[name="csrf-token"]')
@@ -419,29 +418,34 @@ const submitBooking = () => {
         total_price: totalPrice.value,
     }
 
-    console.log('AJAX payload:', payload)
+    try {
+        const response = await fetch('/bookings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify(payload),
+        })
 
-    $.ajax({
-        url: '/bookings',
-        type: 'POST',
-        data: JSON.stringify(payload),
-        contentType: 'application/json',
-        dataType: 'json',
-        headers: {
-            'X-CSRF-TOKEN': csrfToken,
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        success: function (response) {
-            console.log('Booking saved:', response)
-            submitted.value = true
-        },
-        error: function (xhr) {
-            console.error('AJAX error status:', xhr.status)
-            console.error('AJAX response:', xhr.responseText)
+        if (!response.ok) {
+            const errorResponse = await response.json().catch(() => null)
+
+            console.error('Booking submit error:', errorResponse)
 
             alert('Booking could not be saved. Check console for details.')
+            return
         }
-    })
+
+        submitted.value = true
+    } catch (error) {
+        console.error('Booking request failed:', error)
+
+        alert('Booking could not be saved. Check console for details.')
+    } finally {
+        isSubmitting.value = false
+    }
 }
 </script>
