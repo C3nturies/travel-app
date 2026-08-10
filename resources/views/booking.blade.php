@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Booking | TravelLux</title>
 
-    @vite(['resources/scss/app.scss', 'resources/js/pages/booking.js'])
+    @vite(['resources/scss/pages/booking.scss', 'resources/js/pages/booking.js'])
 </head>
 
 <body>

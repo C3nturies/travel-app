@@ -7,14 +7,7 @@
 
     <title>Luxury Travel</title>
 
-    @vite(['resources/scss/app.scss', 'resources/js/pages/home.js'])
-
-    @if($heroDestinations->first()?->optimized_hero_image)
-        <link rel="preload" as="image" href="{{ $heroDestinations->first()->optimized_hero_image }}" >
-    @else
-        <link rel="preload" as="image" href="{{ $heroDestinations->first()?->hero_image }}"> 
-    @endif
-
+    @vite(['resources/scss/pages/home.scss', 'resources/js/pages/home.js'])
 
 </head>
 
@@ -25,13 +18,22 @@
         <!-- NAVBAR -->
         <main-navbar></main-navbar>
         <!-- HERO -->
+        @php
+        $heroImage = $firstHeroDestination->hero_image ?: $firstHeroDestination->optimized_hero_image;
+        $heroBase = preg_replace('/\.(webp|jpg|jpeg|png)$/i', '', $heroImage);
+        @endphp
+
         <section id="hero-slider-root">
             <hero-slider :slides='@json($heroDestinations)' :initial-slide='@json($firstHeroDestination)'>
                 <section class="hero-section">
                     <div class="hero-slide">
                         <div class="hero-overlay"></div>
 
-                        <img class="hero-image" src="{{ $firstHeroDestination->optimized_hero_image ?? $firstHeroDestination->hero_image }}" alt="{{ $firstHeroDestination->title }}" decoding="async">
+                        <img class="hero-image" src="{{ asset(ltrim($heroBase . '-1600.webp', '/')) }}" srcset="
+                                {{ asset(ltrim($heroBase . '-480.webp', '/')) }} 480w,
+                                {{ asset(ltrim($heroBase . '-960.webp', '/')) }} 960w,
+                                {{ asset(ltrim($heroBase . '-1600.webp', '/')) }} 1600w
+                            " sizes="100vw" alt="{{ $firstHeroDestination->title }}" decoding="async" loading="eager">
 
                         <div class="hero-content">
                             <h1>
@@ -54,6 +56,7 @@
                 </section>
             </hero-slider>
         </section>
+
 
 
         {{--<hero-slider :slides='@json($heroDestinations)'></hero-slider>--}}

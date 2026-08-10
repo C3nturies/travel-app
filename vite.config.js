@@ -8,7 +8,11 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/scss/app.scss',
+                //'resources/scss/app.scss',
+                'resources/scss/pages/home.scss',
+                'resources/scss/pages/destinations.scss',
+                'resources/scss/pages/destination-details.scss',
+                'resources/scss/pages/booking.scss',
                 //'resources/css/app.css',
                 //'resources/js/app.js'
 
