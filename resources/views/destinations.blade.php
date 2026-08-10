@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Destinations | TravelLux</title>
 
-    @vite(['resources/scss/app.scss', 'resources/js/pages/destinations.js'])
+    @vite(['resources/scss/pages/destinations.scss', 'resources/js/pages/destinations.js'])
 </head>
 
 <body>
