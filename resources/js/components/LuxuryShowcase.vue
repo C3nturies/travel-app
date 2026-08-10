@@ -5,8 +5,11 @@
                 <div class="col-lg-6">
                     <div class="showcase-image-wrapper">
                         <img
-                            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+                            :src="getResponsiveSrc(showcaseImage, 960)"
+                            :srcset="getSrcSet(showcaseImage)"
+                            sizes="(max-width: 992px) 92vw, 50vw"
                             class="showcase-image floating-image"
+                            alt="Luxury travel road"
                             loading="lazy"
                             decoding="async"
                         >
@@ -52,6 +55,10 @@
 </template>
 
 <script setup>
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+
+const showcaseImage = '/images/misc/road.jpg'
+
 const features = [
     'Personalized travel planning',
     'Exclusive luxury accommodations',

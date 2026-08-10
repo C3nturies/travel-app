@@ -6,9 +6,13 @@
 
                 <img
                     class="hero-image"
-                    :src="currentSlide.optimized_hero_image || currentSlide.hero_image"
+                    :src="getHeroSrc(currentSlide)"
+                    :srcset="getHeroSrcSet(currentSlide)"
+                    sizes="100vw"
                     :alt="currentSlide.title"
                     decoding="async"
+                    loading="eager"
+                    @error="handleImageError"
                 >
 
                 <div class="hero-content">
@@ -38,6 +42,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { getSrcSet, getResponsiveSrc } from '../helpers/imageHelpers'
 
 const props = defineProps({
     slides: {
@@ -61,6 +66,42 @@ const hasSlides = computed(() => {
 const currentSlide = computed(() => {
     return props.slides[currentIndex.value]
 })
+
+const getHeroImage = (slide) => {
+    return slide?.hero_image || slide?.optimized_hero_image || ''
+}
+
+const getHeroSrc = (slide) => {
+    const image = getHeroImage(slide)
+
+    if (!image) {
+        return ''
+    }
+
+    return getResponsiveSrc(image, 1600)
+}
+
+const getHeroSrcSet = (slide) => {
+    const image = getHeroImage(slide)
+
+    if (!image) {
+        return ''
+    }
+
+    return getSrcSet(image)
+}
+
+const handleImageError = (event) => {
+    const image = getHeroImage(currentSlide.value)
+
+    if (!image || event.target.dataset.fallbackApplied === 'true') {
+        return
+    }
+
+    event.target.dataset.fallbackApplied = 'true'
+    event.target.removeAttribute('srcset')
+    event.target.src = image
+}
 
 const setInitialIndex = () => {
     if (!props.initialSlide) {

@@ -28,7 +28,9 @@
                         <img
                             class="depth-bg"
                             :style="{ transform: `scale(${bgScale})` }"
-                            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+                            :src="getResponsiveSrc(backgroundImage, 960)"
+                            :srcset="getSrcSet(backgroundImage)"
+                            sizes="(max-width: 992px) 92vw, 50vw"
                             alt="Travel landscape"
                             loading="lazy"
                             decoding="async"
@@ -37,7 +39,9 @@
                         <img
                             class="depth-people"
                             :style="{ transform: `translateY(${peopleY}px) scale(${peopleScale})` }"
-                            :src="'/images/misc/ChatGPT Image Jun 17, 2026, 08_00_59 PM.png'"
+                            :src="getResponsiveSrc(peopleImage, 960)"
+                            :srcset="getSrcSet(peopleImage)"
+                            sizes="(max-width: 992px) 72vw, 32vw"
                             alt="Travelers"
                             loading="lazy"
                             decoding="async"
@@ -53,8 +57,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRafThrottle } from '../helpers/useRafThrottle'
+import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
 
 const sectionRef = ref(null)
+
+const backgroundImage = '/images/misc/road.jpg'
+const peopleImage = '/images/misc/travelers.png'
 
 const bgScale = ref(1.12)
 const peopleScale = ref(1)
@@ -79,7 +87,6 @@ const updateDepthEffect = () => {
     peopleScale.value = 1.04 + progress * 0.10
     peopleY.value = -progress * 35
 }
-
 
 const handleScroll = useRafThrottle(updateDepthEffect)
 
