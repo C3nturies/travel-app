@@ -12,16 +12,19 @@
             <button
                 class="navbar-toggler travel-toggler"
                 type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarNav"
                 @click="toggleMenu"
+                aria-label="Toggle navigation"
             >
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
 
-            <div class="collapse navbar-collapse" :class="{show: isMenuOpen}" id="navbarNav">
+            <div
+                class="collapse navbar-collapse"
+                :class="{ show: isMenuOpen }"
+                id="navbarNav"
+            >
                 <ul class="navbar-nav ms-auto align-items-center gap-lg-2">
                     <li class="nav-item">
                         <a class="nav-link travel-link" href="/">Home</a>
@@ -38,13 +41,25 @@
                     <li class="nav-item">
                         <a class="nav-link travel-link" href="/#about">About</a>
                     </li>
+
                     <li class="nav-item my-3 my-lg-0">
-                       <div class="nav-date-picker">
+                        <div
+                            class="nav-date-picker"
+                            @click="openDatePicker"
+                        >
                             <span>📅</span>
 
-                            <input ref="dateInput" v-model="dateRange" type="text" placeholder="Travel dates" readonly>
+                            <input
+                                ref="dateInput"
+                                v-model="dateRange"
+                                type="text"
+                                placeholder="Travel dates"
+                                readonly
+                                @focus="openDatePicker"
+                            >
                         </div>
                     </li>
+
                     <li class="nav-item ms-lg-4 my-3 my-lg-0">
                         <form class="nav-search" @submit.prevent="submitSearch">
                             <input
@@ -52,6 +67,7 @@
                                 type="text"
                                 placeholder="Search trips"
                             >
+
                             <button type="submit">⌕</button>
                         </form>
                     </li>
@@ -68,8 +84,6 @@
 </template>
 
 <script setup>
-import flatpickr from 'flatpickr'
-import 'flatpickr/dist/flatpickr.min.css'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRafThrottle } from '../helpers/useRafThrottle'
 
@@ -78,6 +92,9 @@ const isMenuOpen = ref(false)
 const search = ref('')
 const dateInput = ref(null)
 const dateRange = ref('')
+
+let flatpickrInstance = null
+let isDatePickerLoading = false
 
 const handleScroll = useRafThrottle(() => {
     isScrolled.value = window.scrollY > 40
@@ -94,27 +111,67 @@ const submitSearch = () => {
         params.append('dates', dateRange.value)
     }
 
-    window.location.href = `/destinations?${params.toString()}`
+    const queryString = params.toString()
+
+    window.location.href = queryString
+        ? `/destinations?${queryString}`
+        : '/destinations'
 }
 
 const toggleMenu = () => {
     isMenuOpen.value = !isMenuOpen.value
 }
 
+const openDatePicker = async () => {
+    if (!dateInput.value) {
+        return
+    }
+
+    if (flatpickrInstance) {
+        flatpickrInstance.open()
+        return
+    }
+
+    if (isDatePickerLoading) {
+        return
+    }
+
+    isDatePickerLoading = true
+
+    try {
+        await import('flatpickr/dist/flatpickr.min.css')
+
+        const { default: flatpickr } = await import('flatpickr')
+
+        flatpickrInstance = flatpickr(dateInput.value, {
+            mode: 'range',
+            dateFormat: 'd.m.y',
+            minDate: 'today',
+            onChange: (selectedDates, dateStr) => {
+                dateRange.value = dateStr
+            }
+        })
+
+        flatpickrInstance.open()
+    } catch (error) {
+        console.error('Flatpickr lazy load failed:', error)
+    } finally {
+        isDatePickerLoading = false
+    }
+}
+
 onMounted(() => {
-    flatpickr(dateInput.value, {
-        mode: 'range',
-        dateFormat: 'd.m.y',
-        minDate: 'today',
-        onChange: (selectedDates, dateStr) => {
-            dateRange.value = dateStr
-        }
-    })
     handleScroll()
-    window.addEventListener('scroll', handleScroll)
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
     window.removeEventListener('scroll', handleScroll)
+
+    if (flatpickrInstance) {
+        flatpickrInstance.destroy()
+        flatpickrInstance = null
+    }
 })
 </script>
