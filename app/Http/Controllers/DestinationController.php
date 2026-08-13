@@ -114,13 +114,19 @@ class DestinationController extends Controller
             ->with([
                 'images' => function ($query) {
                     $query
-                        ->select([
-                            'id',
-                            'destination_id',
-                            'image_url',
-                        ])
-                        ->orderBy('id')
-                        ->take(8);
+                    ->select([
+                        'id',
+                        'destination_id',
+                        'image_url',
+                        'alt_text',
+                        'caption',
+                        'width',
+                        'height',
+                        'sort_order',
+                    ])
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->limit(6);
                 },
                 'reviews' => function ($query) {
                     $query

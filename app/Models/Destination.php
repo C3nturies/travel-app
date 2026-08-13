@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Destination extends Model
 {
@@ -27,9 +28,11 @@ class Destination extends Model
         'available_until',
     ];
 
-    public function images()
+    public function images(): HasMany
     {
-        return $this->hasMany(DestinationImage::class);
+        return $this->hasMany(DestinationImage::class)
+            ->where('is_active', true)
+            ->orderBy('sort_order');
     }
 
     public function reviews()

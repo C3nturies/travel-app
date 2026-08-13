@@ -12,23 +12,7 @@
                             <p>{{ destination.description }}</p>
                         </section>
 
-                      <section v-if="hasGalleryImages" class="details-section">
-                            <h2>Gallery</h2>
-
-                            <div class="details-gallery">
-                                <LazyImage v-for="image in visibleGalleryImages" :key="image.id"
-                                    :src="getResponsiveSrc(image.image_url, 960)" :srcset="getSrcSet(image.image_url)"
-                                    sizes="(max-width: 576px) 92vw, (max-width: 992px) 45vw, 360px"
-                                    alt="Travel gallery image" image-class="gallery-image" root-margin="400px" />
-                            </div>
-
-                            <div v-if="visibleGalleryCount < galleryImages.length" class="text-center mt-4">
-                                <button type="button" class="btn btn-outline-warning rounded-pill px-4"
-                                    @click="showMoreGalleryImages">
-                                    Show more photos
-                                </button>
-                            </div>
-                        </section>
+                        <DestinationGallery :images="galleryImages" :destination-title="destination.title" />
 
                         <section class="details-section">
                             <h2>Trip highlights</h2>
@@ -123,8 +107,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import LazyImage from './LazyImage.vue'
-import { getResponsiveSrc, getSrcSet } from '../helpers/imageHelpers'
+import DestinationGallery from './DestinationGallery.vue'
 
 const props = defineProps({
     initialDestination: {
@@ -138,19 +121,7 @@ const destination = props.initialDestination
 const visibleGalleryCount = ref(4)
 
 const galleryImages = computed(() => {
-    return (destination.images || []).filter((image) => {
-        const imageUrl = image.image_url || ''
-
-        if (!imageUrl) {
-            return false
-        }
-
-        if (imageUrl.startsWith('http')) {
-            return false
-        }
-
-        return imageUrl.includes('/images/destinations/')
-    })
+    return destination.images || []
 })
 
 const hasGalleryImages = computed(() => {

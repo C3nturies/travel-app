@@ -2,21 +2,30 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DestinationImage extends Model
 {
-    /** @use HasFactory<\Database\Factories\DestinationImageFactory> */
-    use HasFactory;
-
     protected $fillable = [
         'destination_id',
         'image_url',
-        'sort_order'
+        'alt_text',
+        'caption',
+        'width',
+        'height',
+        'sort_order',
+        'is_active',
     ];
 
-    public function destination()
+    protected $casts = [
+        'is_active' => 'boolean',
+        'sort_order' => 'integer',
+        'width' => 'integer',
+        'height' => 'integer',
+    ];
+
+    public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
     }
