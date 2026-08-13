@@ -30,8 +30,8 @@
                             <h2>Gallery</h2>
 
                             <div class="details-gallery">
-                               <img v-for="image in destination.images" :key="image.id" :src="image.image_url"
-                                    alt="Travel gallery image">
+                               <img v-for="image in destination.images" :key="image.id"
+                                    :src="normalizeImageUrl(image.image_url)" alt="Travel gallery image">
                             </div>
                         </section>
 
@@ -124,6 +124,17 @@ const props = defineProps({
 });
 
 const destination = props.initialDestination;
+const normalizeImageUrl = (path) => {
+    if (!path) {
+        return ''
+    }
+
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+        return path
+    }
+
+    return path.startsWith('/') ? path : `/${path}`
+}
 
 const highlights = [
     'Private accommodation',
